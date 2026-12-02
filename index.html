@@ -27,7 +27,7 @@
     }
 
     .hero {
-      padding: 40px 18px 32px;
+      padding: 36px 18px;
       text-align: center;
       color: white;
       background: linear-gradient(120deg, #9e1018, #ed2929, #a40f18);
@@ -41,11 +41,8 @@
     }
 
     h1 {
-      margin: 12px 0 10px;
-      padding: 0;
-      font-size: clamp(26px, 3.5vw, 42px);
-      line-height: 1.4;
-      overflow-wrap: anywhere;
+      margin: 18px 0 8px;
+      font-size: clamp(28px, 4vw, 48px);
     }
 
     .subtitle {
@@ -266,6 +263,139 @@
       .book h3 { font-size: 13px; }
       .read { font-size: 12px; }
     }
+
+    /* ===== TRÌNH ĐỌC SÁCH LẬT TRANG ===== */
+    .reader-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(20, 12, 8, .88);
+    }
+    .reader-modal.open { display: flex; }
+    .reader-panel {
+      width: min(1280px, 100%);
+      max-height: 96vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #2b1b10;
+      border: 5px solid #a66a1d;
+      border-radius: 8px;
+      box-shadow: 0 15px 55px #0009;
+    }
+    .reader-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      color: #fff;
+      background: #a9101b;
+      border-bottom: 3px solid #f5cc48;
+    }
+    .reader-title {
+      min-width: 0;
+      font-weight: bold;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .reader-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .reader-actions button, .reader-controls button {
+      border: 0;
+      border-radius: 5px;
+      padding: 9px 13px;
+      color: #fff;
+      background: #7f1018;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .reader-actions button:hover, .reader-controls button:hover {
+      background: #c51e29;
+    }
+    .reader-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      max-height: 78vh;
+      padding: 16px 8px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at center, #79552f 0%, #3c2818 72%, #24170e 100%);
+    }
+    #flipBook {
+      margin: auto;
+    }
+    .pdf-page {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #fff;
+      color: #777;
+      box-shadow: inset 0 0 12px #00000012;
+    }
+    .pdf-page canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: white;
+    }
+    .pdf-page .page-loading {
+      padding: 20px;
+      text-align: center;
+      font: 14px Arial, sans-serif;
+      color: #777;
+    }
+    .reader-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px;
+      color: white;
+      background: #211507;
+      border-top: 1px solid #a66a1d;
+    }
+    .reader-controls button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+    #pageStatus {
+      min-width: 130px;
+      text-align: center;
+      font-weight: bold;
+      color: #ffe477;
+    }
+    .reader-message {
+      display: none;
+      padding: 25px;
+      color: white;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .reader-message.show { display: block; }
+    body.reader-open { overflow: hidden; }
+
+    @media (max-width: 600px) {
+      .reader-modal { padding: 4px; }
+      .reader-panel { max-height: 99vh; border-width: 3px; }
+      .reader-header { padding: 9px; }
+      .reader-title { font-size: 13px; }
+      .reader-actions button { padding: 8px; font-size: 12px; }
+      .reader-stage { padding: 8px 2px; max-height: 82vh; }
+      .reader-controls { gap: 9px; padding: 9px 4px; }
+      .reader-controls button { padding: 8px 10px; font-size: 12px; }
+      #pageStatus { min-width: 95px; font-size: 12px; }
+    }
+
   </style>
 </head>
 
@@ -326,6 +456,33 @@
   <footer>
     TỦ SÁCH ĐIỆN TỬ — TRƯỜNG TIỂU HỌC LÊ HỒNG PHONG
   </footer>
+
+
+  <!-- Cửa sổ đọc sách lật trang -->
+  <div class="reader-modal" id="readerModal" aria-hidden="true">
+    <div class="reader-panel" role="dialog" aria-modal="true" aria-label="Trình đọc sách điện tử">
+      <div class="reader-header">
+        <div class="reader-title" id="readerTitle">Đang mở sách...</div>
+        <div class="reader-actions">
+          <button type="button" id="fullscreenBook" title="Toàn màn hình">⛶ Toàn màn hình</button>
+          <button type="button" id="closeReader" title="Đóng sách">✕ Đóng</button>
+        </div>
+      </div>
+      <div class="reader-stage" id="readerStage">
+        <div id="flipBook"></div>
+        <div class="reader-message" id="readerMessage"></div>
+      </div>
+      <div class="reader-controls">
+        <button type="button" id="prevPage">❮ Trang trước</button>
+        <span id="pageStatus">Đang tải...</span>
+        <button type="button" id="nextPage">Trang sau ❯</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thư viện PDF.js và hiệu ứng lật trang -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
 
   <script>
     /*
@@ -511,13 +668,14 @@
 
       let link;
       if (book.pdf) {
-        link = document.createElement("a");
+        link = document.createElement("button");
+        link.type = "button";
         link.className = "read";
-        link.href = book.pdf;
-        link.target = "_blank";
-        link.rel = "noopener";
         link.textContent = "Đọc sách";
         link.setAttribute("aria-label", "Đọc sách " + book.title);
+        link.addEventListener("click", function () {
+          openBook(book);
+        });
       } else {
         link = document.createElement("span");
         link.className = "read disabled";
@@ -552,6 +710,259 @@
       placeholder.append(top, title, seal, bottom);
       return placeholder;
     }
+
+
+    /* ===== CHỨC NĂNG ĐỌC PDF DẠNG SÁCH LẬT TRANG ===== */
+    let activePdf = null;
+    let pageFlip = null;
+    let pageElements = [];
+    let renderedPages = new Set();
+    let currentBookTitle = "";
+
+    const readerModal = document.getElementById("readerModal");
+    const readerStage = document.getElementById("readerStage");
+    const flipBookElement = document.getElementById("flipBook");
+    const readerMessage = document.getElementById("readerMessage");
+    const pageStatus = document.getElementById("pageStatus");
+    const prevPageButton = document.getElementById("prevPage");
+    const nextPageButton = document.getElementById("nextPage");
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function showReaderMessage(message) {
+      readerMessage.textContent = message;
+      readerMessage.classList.add("show");
+      flipBookElement.style.display = "none";
+    }
+
+    function hideReaderMessage() {
+      readerMessage.textContent = "";
+      readerMessage.classList.remove("show");
+      flipBookElement.style.display = "block";
+    }
+
+    function getBookDimensions() {
+      const availableWidth = Math.max(300, Math.min(window.innerWidth - 70, 1160));
+      const availableHeight = Math.max(360, window.innerHeight - 220);
+      const pageWidth = Math.floor(Math.min(560, availableWidth / 2, availableHeight / 1.414));
+      const pageHeight = Math.floor(pageWidth * 1.414);
+      return { width: Math.max(150, pageWidth), height: Math.max(212, pageHeight) };
+    }
+
+    async function openBook(book) {
+      if (!window.pdfjsLib || !window.St || !window.St.PageFlip) {
+        alert("Không tải được thư viện đọc sách. Cô hãy kiểm tra kết nối Internet rồi tải lại trang.");
+        return;
+      }
+
+      closeBook(false);
+      currentBookTitle = book.title;
+      document.getElementById("readerTitle").textContent = book.title;
+      readerModal.classList.add("open");
+      readerModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("reader-open");
+      hideReaderMessage();
+      pageStatus.textContent = "Đang tải sách...";
+      prevPageButton.disabled = true;
+      nextPageButton.disabled = true;
+
+      try {
+        const loadingTask = pdfjsLib.getDocument({
+          url: book.pdf,
+          withCredentials: false
+        });
+        activePdf = await loadingTask.promise;
+
+        const dimensions = getBookDimensions();
+        flipBookElement.innerHTML = "";
+        pageElements = [];
+        renderedPages = new Set();
+
+        for (let i = 1; i <= activePdf.numPages; i++) {
+          const pageElement = document.createElement("div");
+          pageElement.className = "pdf-page";
+          pageElement.dataset.pageNumber = String(i);
+          pageElement.innerHTML = '<div class="page-loading">Đang chuẩn bị trang ' + i + '...</div>';
+
+          if (i === 1 || i === activePdf.numPages) {
+            pageElement.dataset.density = "hard";
+          }
+
+          flipBookElement.appendChild(pageElement);
+          pageElements.push(pageElement);
+        }
+
+        pageFlip = new St.PageFlip(flipBookElement, {
+          width: dimensions.width,
+          height: dimensions.height,
+          size: "fixed",
+          minWidth: dimensions.width,
+          maxWidth: dimensions.width,
+          minHeight: dimensions.height,
+          maxHeight: dimensions.height,
+          startPage: 0,
+          drawShadow: true,
+          flippingTime: 850,
+          usePortrait: false,
+          autoSize: false,
+          maxShadowOpacity: 0.55,
+          showCover: true,
+          mobileScrollSupport: false,
+          clickEventForward: true,
+          useMouseEvents: true,
+          showPageCorners: true
+        });
+
+        pageFlip.on("flip", function (event) {
+          updatePageControls(event.data);
+          renderNearbyPages(event.data);
+        });
+
+        pageFlip.on("init", function () {
+          updatePageControls(pageFlip.getCurrentPageIndex());
+          renderNearbyPages(pageFlip.getCurrentPageIndex());
+        });
+
+        pageFlip.loadFromHTML(pageElements);
+        updatePageControls(0);
+        renderNearbyPages(0);
+      } catch (error) {
+        console.error("Không thể mở PDF:", error);
+        showReaderMessage(
+          "Không mở được file PDF này. Cô hãy kiểm tra tên file, đường dẫn trong thư mục pdf và bảo đảm file đã được tải lên GitHub."
+        );
+        pageStatus.textContent = "Không tải được sách";
+      }
+    }
+
+    async function renderPdfPage(pageNumber) {
+      if (!activePdf || renderedPages.has(pageNumber)) return;
+
+      const pageElement = pageElements[pageNumber - 1];
+      if (!pageElement) return;
+
+      renderedPages.add(pageNumber);
+
+      try {
+        const pdfPage = await activePdf.getPage(pageNumber);
+        const baseViewport = pdfPage.getViewport({ scale: 1 });
+        const dimensions = getBookDimensions();
+        const fitScale = Math.min(
+          (dimensions.width - 12) / baseViewport.width,
+          (dimensions.height - 12) / baseViewport.height
+        );
+        const outputScale = Math.min(window.devicePixelRatio || 1, 1.5);
+        const viewport = pdfPage.getViewport({ scale: fitScale * outputScale });
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d", { alpha: false });
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+
+        pageElement.replaceChildren(canvas);
+
+        await pdfPage.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+      } catch (error) {
+        console.error("Lỗi hiển thị trang PDF số " + pageNumber, error);
+        renderedPages.delete(pageNumber);
+        pageElement.innerHTML = '<div class="page-loading">Không hiển thị được trang này</div>';
+      }
+    }
+
+    function renderNearbyPages(currentIndex) {
+      if (!activePdf) return;
+
+      // Chỉ dựng các trang quanh vị trí đang đọc để hạn chế bộ nhớ với sách nhiều trang.
+      const firstPage = Math.max(1, currentIndex - 1);
+      const lastPage = Math.min(activePdf.numPages, currentIndex + 4);
+
+      for (let page = firstPage; page <= lastPage; page++) {
+        renderPdfPage(page);
+      }
+    }
+
+    function updatePageControls(currentIndex) {
+      if (!activePdf) return;
+
+      const total = activePdf.numPages;
+      let firstVisible = currentIndex + 1;
+      let lastVisible = Math.min(currentIndex + 2, total);
+
+      if (currentIndex === 0) lastVisible = 1;
+
+      pageStatus.textContent = firstVisible === lastVisible
+        ? "Trang " + firstVisible + " / " + total
+        : "Trang " + firstVisible + "–" + lastVisible + " / " + total;
+
+      prevPageButton.disabled = currentIndex <= 0;
+      nextPageButton.disabled = currentIndex >= total - 1;
+    }
+
+    function closeBook(closeWindow = true) {
+      if (pageFlip) {
+        try { pageFlip.destroy(); } catch (error) { console.warn(error); }
+      }
+      pageFlip = null;
+      activePdf = null;
+      pageElements = [];
+      renderedPages = new Set();
+      flipBookElement.innerHTML = "";
+
+      if (closeWindow) {
+        readerModal.classList.remove("open");
+        readerModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("reader-open");
+      }
+    }
+
+    document.getElementById("closeReader").addEventListener("click", function () {
+      closeBook(true);
+    });
+
+    prevPageButton.addEventListener("click", function () {
+      if (pageFlip) pageFlip.flipPrev("bottom");
+    });
+
+    nextPageButton.addEventListener("click", function () {
+      if (pageFlip) pageFlip.flipNext("bottom");
+    });
+
+    document.getElementById("fullscreenBook").addEventListener("click", async function () {
+      const panel = document.querySelector(".reader-panel");
+      try {
+        if (!document.fullscreenElement) {
+          await panel.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        alert("Trình duyệt không hỗ trợ chế độ toàn màn hình trên thiết bị này.");
+      }
+    });
+
+    readerModal.addEventListener("click", function (event) {
+      if (event.target === readerModal) closeBook(true);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (!readerModal.classList.contains("open")) return;
+
+      if (event.key === "Escape" && !document.fullscreenElement) {
+        closeBook(true);
+      } else if (event.key === "ArrowRight" && pageFlip) {
+        pageFlip.flipNext("bottom");
+      } else if (event.key === "ArrowLeft" && pageFlip) {
+        pageFlip.flipPrev("bottom");
+      }
+    });
 
     function setupSection(category, containerId, buttonId) {
       const container = document.getElementById(containerId);
