@@ -396,6 +396,45 @@
       #pageStatus { min-width: 95px; font-size: 12px; }
     }
 
+
+    /* ===== SÁCH LẬT TỪ LIÊN KẾT VIETBIBLIO ===== */
+    .reader-stage.external-reader {
+      display: block;
+      height: 78vh;
+      max-height: 78vh;
+      min-height: 420px;
+      padding: 0;
+      overflow: hidden;
+      background: #111;
+    }
+    .external-flipbook-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      border: 0;
+      background: #111;
+    }
+    #openOriginalBook {
+      display: none;
+      border: 0;
+      border-radius: 5px;
+      padding: 9px 12px;
+      color: #fff;
+      background: #7f1018;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #openOriginalBook.show { display: inline-block; }
+    .reader-controls.external-hidden { display: none; }
+    @media (max-width: 600px) {
+      .reader-stage.external-reader {
+        height: 76vh;
+        min-height: 360px;
+      }
+      .external-flipbook-frame { min-height: 360px; }
+    }
+
   </style>
 </head>
 
@@ -464,6 +503,7 @@
       <div class="reader-header">
         <div class="reader-title" id="readerTitle">Đang mở sách...</div>
         <div class="reader-actions">
+          <button type="button" id="openOriginalBook">Mở trang gốc ↗</button>
           <button type="button" id="fullscreenBook" title="Toàn màn hình">⛶ Toàn màn hình</button>
           <button type="button" id="closeReader" title="Đóng sách">✕ Đóng</button>
         </div>
@@ -638,6 +678,15 @@
         pdf: "pdf/Giữ yên giấc ngủ cua Người.pdf",
         color: "pink",
         coverTitle: "GIỮ YÊN GIẤC NGỦ CỦA NGƯỜI"
+      },
+      {
+        title: "BÁC HỒ – TẤM GƯƠNG TRỌN ĐỜI VÌ NƯỚC, VÌ DÂN",
+        category: "about",
+        cover: "",
+        pdf: "",
+        flipbookUrl: "https://tvs.skh.vn/data/hochiminh/bachotamguong_9786045743607/?ant=78c40466",
+        color: "pink",
+        coverTitle: "BÁC HỒ – TẤM GƯƠNG TRỌN ĐỜI VÌ NƯỚC, VÌ DÂN"
       }
     ];
 
@@ -667,14 +716,15 @@
       title.textContent = book.title;
 
       let link;
-      if (book.pdf) {
+      if (book.pdf || book.flipbookUrl) {
         link = document.createElement("button");
         link.type = "button";
         link.className = "read";
         link.textContent = "Đọc sách";
         link.setAttribute("aria-label", "Đọc sách " + book.title);
         link.addEventListener("click", function () {
-          openBook(book);
+          if (book.flipbookUrl) openExternalFlipbook(book);
+          else openBook(book);
         });
       } else {
         link = document.createElement("span");
@@ -750,6 +800,45 @@
       const pageWidth = Math.floor(Math.min(560, availableWidth / 2, availableHeight / 1.414));
       const pageHeight = Math.floor(pageWidth * 1.414);
       return { width: Math.max(150, pageWidth), height: Math.max(212, pageHeight) };
+    }
+
+
+    const openOriginalBookButton = document.getElementById("openOriginalBook");
+    const readerControls = document.querySelector(".reader-controls");
+    let externalBookUrl = "";
+
+    function openExternalFlipbook(book) {
+      closeBook(false);
+      readerStage.classList.remove("external-reader");
+      readerControls.classList.remove("external-hidden");
+      openOriginalBookButton.classList.remove("show");
+      currentBookTitle = book.title;
+      externalBookUrl = book.flipbookUrl;
+
+      document.getElementById("readerTitle").textContent = book.title;
+      readerModal.classList.add("open");
+      readerModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("reader-open");
+
+      readerStage.classList.add("external-reader");
+      flipBookElement.style.display = "none";
+      readerMessage.classList.remove("show");
+      readerMessage.textContent = "";
+
+      const frame = document.createElement("iframe");
+      frame.className = "external-flipbook-frame";
+      frame.title = "Sách lật: " + book.title;
+      frame.src = book.flipbookUrl;
+      frame.allow = "fullscreen; clipboard-read; clipboard-write";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.loading = "eager";
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads");
+      readerStage.appendChild(frame);
+
+      readerControls.classList.add("external-hidden");
+      openOriginalBookButton.classList.add("show");
+      pageStatus.textContent = "Sách trực tuyến";
     }
 
     async function openBook(book) {
@@ -915,6 +1004,12 @@
       pageElements = [];
       renderedPages = new Set();
       flipBookElement.innerHTML = "";
+      const oldExternalFrame = readerStage.querySelector(".external-flipbook-frame");
+      if (oldExternalFrame) oldExternalFrame.remove();
+      readerStage.classList.remove("external-reader");
+      readerControls.classList.remove("external-hidden");
+      openOriginalBookButton.classList.remove("show");
+      externalBookUrl = "";
 
       if (closeWindow) {
         readerModal.classList.remove("open");
@@ -922,6 +1017,10 @@
         document.body.classList.remove("reader-open");
       }
     }
+
+    openOriginalBookButton.addEventListener("click", function () {
+      if (externalBookUrl) window.open(externalBookUrl, "_blank", "noopener");
+    });
 
     document.getElementById("closeReader").addEventListener("click", function () {
       closeBook(true);
