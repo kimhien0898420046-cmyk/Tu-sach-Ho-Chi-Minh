@@ -26,44 +26,29 @@
       background: #f6f3ed;
     }
 
-    /* PHẦN ĐẦU TRANG: ẢNH MINH HỌA Ở HAI BÊN TIÊU ĐỀ */
     .hero {
-      padding: 0;
+      padding: 28px 18px;
       color: white;
-      background: #d71920;
+      background: linear-gradient(120deg, #7f0d15, #c51d29 48%, #8f1019);
       border-bottom: 8px solid var(--gold);
-      overflow: hidden;
     }
 
     .hero-inner {
-      width: 100%;
-      min-height: 270px;
+      width: min(1450px, 100%);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(180px, 15%) minmax(0, 1fr) minmax(180px, 15%);
-      align-items: stretch;
-      gap: 0;
+      grid-template-columns: minmax(105px, 190px) minmax(0, 1fr) minmax(105px, 190px);
+      align-items: center;
+      gap: clamp(12px, 3vw, 42px);
       text-align: center;
     }
 
     .hero-side {
-      display: block;
       width: 100%;
-      height: 100%;
-      min-height: 270px;
-      object-fit: cover;
-      object-position: center;
-      filter: drop-shadow(0 3px 7px #26050966);
-    }
-
-    .hero-copy {
-      min-width: 0;
-      padding: 30px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(110deg, #d71920, #ed2929 50%, #d71920);
+      height: clamp(125px, 17vw, 205px);
+      object-fit: contain;
+      filter: drop-shadow(0 7px 8px #26050988);
+      border-radius: 4px;
     }
 
     .hero-copy { min-width: 0; }
@@ -295,9 +280,9 @@
     @media (max-width: 750px) {
       .books { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .shelf { padding: 10px 7px; border-width: 6px; }
-      .hero-inner { grid-template-columns: minmax(85px, 22%) minmax(0, 1fr) minmax(85px, 22%); min-height: 190px; }
-      .hero-side { min-height: 190px; }
-      .hero-copy { padding: 20px 10px; }
+      .hero-inner { grid-template-columns: 90px minmax(0, 1fr) 90px; gap: 10px; }
+      .hero-side { height: 115px; }
+      .hero { padding: 22px 10px; }
     }
 
     @media (max-width: 500px) {
@@ -306,9 +291,8 @@
       .book { padding: 6px; }
       .book h3 { font-size: 13px; }
       .read { font-size: 12px; }
-      .hero-inner { grid-template-columns: 64px minmax(0, 1fr) 64px; min-height: 145px; }
-      .hero-side { min-height: 145px; }
-      .hero-copy { padding: 12px 5px; }
+      .hero-inner { grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 7px; }
+      .hero-side { height: 82px; }
       .school { font-size: 10px; }
       h1 { margin: 10px 0 5px; font-size: clamp(19px, 5vw, 27px); }
       .subtitle { font-size: clamp(13px, 3.5vw, 18px); }
@@ -452,10 +436,8 @@
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <!-- ẢNH BÊN TRÁI: tải ảnh lên GitHub trong thư mục images,
-           đặt tên anh-ben-trai.jpg (hoặc sửa đường dẫn src bên dưới). -->
-      <img class="hero-side" src="anh-ben-trai.jpg"
-           alt="Hình minh họa bên trái tiêu đề tủ sách"
+      <img class="hero-side" src="covers/Di chúc của HCM.jpg"
+           alt="Bìa sách Di chúc Chủ tịch Hồ Chí Minh"
            onerror="this.style.visibility='hidden'">
       <div class="hero-copy">
         <div class="school">
@@ -465,10 +447,8 @@
         <h1>TỦ SÁCH ĐIỆN TỬ</h1>
         <div class="subtitle">CHỦ TỊCH HỒ CHÍ MINH</div>
       </div>
-      <!-- ẢNH BÊN PHẢI: tải ảnh lên GitHub trong thư mục images,
-           đặt tên anh-ben-phai.jpg (hoặc sửa đường dẫn src bên dưới). -->
-      <img class="hero-side" src="anh-ben-phai.jpg"
-           alt="Hình minh họa bên phải tiêu đề tủ sách"
+      <img class="hero-side" src="covers/Duongcachmenh.jpg"
+           alt="Bìa sách Đường Kách Mệnh"
            onerror="this.style.visibility='hidden'">
     </div>
   </header>
@@ -485,7 +465,6 @@
     <section class="section" id="tat-ca-sach">
       <div class="section-heading">
         <h2>TOÀN BỘ SÁCH VỀ CHỦ TỊCH HỒ CHÍ MINH</h2>
-        <span class="book-count" id="bookCount"></span>
       </div>
       <div class="shelf">
         <div class="books" id="all-books"></div>
@@ -1016,7 +995,6 @@
       const container = document.getElementById("all-books");
       container.replaceChildren();
       books.forEach(book => container.appendChild(createBook(book)));
-      document.getElementById("bookCount").textContent = books.length + " đầu sách";
     }
 
     renderAllBooks();
