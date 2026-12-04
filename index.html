@@ -26,13 +26,47 @@
       background: #f6f3ed;
     }
 
+    /* PHẦN ĐẦU TRANG: ẢNH MINH HỌA Ở HAI BÊN TIÊU ĐỀ */
     .hero {
-      padding: 36px 18px;
-      text-align: center;
+      padding: 0;
       color: white;
-      background: linear-gradient(120deg, #9e1018, #ed2929, #a40f18);
+      background: #d71920;
       border-bottom: 8px solid var(--gold);
+      overflow: hidden;
     }
+
+    .hero-inner {
+      width: 100%;
+      min-height: 270px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(180px, 15%) minmax(0, 1fr) minmax(180px, 15%);
+      align-items: stretch;
+      gap: 0;
+      text-align: center;
+    }
+
+    .hero-side {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 270px;
+      object-fit: cover;
+      object-position: center;
+      filter: drop-shadow(0 3px 7px #26050966);
+    }
+
+    .hero-copy {
+      min-width: 0;
+      padding: 30px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(110deg, #d71920, #ed2929 50%, #d71920);
+    }
+
+    .hero-copy { min-width: 0; }
 
     .school {
       font-size: clamp(13px, 2vw, 18px);
@@ -107,6 +141,13 @@
     .section-heading h2 {
       margin: 0;
       font-size: clamp(18px, 2.5vw, 25px);
+    }
+
+    .section-heading .book-count {
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffe9a0;
+      white-space: nowrap;
     }
 
     .shelf {
@@ -254,6 +295,9 @@
     @media (max-width: 750px) {
       .books { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .shelf { padding: 10px 7px; border-width: 6px; }
+      .hero-inner { grid-template-columns: minmax(85px, 22%) minmax(0, 1fr) minmax(85px, 22%); min-height: 190px; }
+      .hero-side { min-height: 190px; }
+      .hero-copy { padding: 20px 10px; }
     }
 
     @media (max-width: 500px) {
@@ -262,6 +306,12 @@
       .book { padding: 6px; }
       .book h3 { font-size: 13px; }
       .read { font-size: 12px; }
+      .hero-inner { grid-template-columns: 64px minmax(0, 1fr) 64px; min-height: 145px; }
+      .hero-side { min-height: 145px; }
+      .hero-copy { padding: 12px 5px; }
+      .school { font-size: 10px; }
+      h1 { margin: 10px 0 5px; font-size: clamp(19px, 5vw, 27px); }
+      .subtitle { font-size: clamp(13px, 3.5vw, 18px); }
     }
 
     /* ===== TRÌNH ĐỌC SÁCH LẬT TRANG ===== */
@@ -396,56 +446,31 @@
       #pageStatus { min-width: 95px; font-size: 12px; }
     }
 
-
-    /* ===== SÁCH LẬT TỪ LIÊN KẾT VIETBIBLIO ===== */
-    .reader-stage.external-reader {
-      display: block;
-      height: 78vh;
-      max-height: 78vh;
-      min-height: 420px;
-      padding: 0;
-      overflow: hidden;
-      background: #111;
-    }
-    .external-flipbook-frame {
-      display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 420px;
-      border: 0;
-      background: #111;
-    }
-    #openOriginalBook {
-      display: none;
-      border: 0;
-      border-radius: 5px;
-      padding: 9px 12px;
-      color: #fff;
-      background: #7f1018;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    #openOriginalBook.show { display: inline-block; }
-    .reader-controls.external-hidden { display: none; }
-    @media (max-width: 600px) {
-      .reader-stage.external-reader {
-        height: 76vh;
-        min-height: 360px;
-      }
-      .external-flipbook-frame { min-height: 360px; }
-    }
-
   </style>
 </head>
 
 <body>
   <header class="hero">
-    <div class="school">
-      ỦY BAN NHÂN DÂN PHƯỜNG ĐIỆN BÀN ĐÔNG<br>
-      TRƯỜNG TIỂU HỌC LÊ HỒNG PHONG
+    <div class="hero-inner">
+      <!-- ẢNH BÊN TRÁI: tải ảnh lên GitHub trong thư mục images,
+           đặt tên anh-ben-trai.jpg (hoặc sửa đường dẫn src bên dưới). -->
+      <img class="hero-side" src="images/anh-ben-trai.jpg"
+           alt="Hình minh họa bên trái tiêu đề tủ sách"
+           onerror="this.style.visibility='hidden'">
+      <div class="hero-copy">
+        <div class="school">
+          ỦY BAN NHÂN DÂN PHƯỜNG ĐIỆN BÀN ĐÔNG<br>
+          TRƯỜNG TIỂU HỌC LÊ HỒNG PHONG
+        </div>
+        <h1>TỦ SÁCH ĐIỆN TỬ</h1>
+        <div class="subtitle">CHỦ TỊCH HỒ CHÍ MINH</div>
+      </div>
+      <!-- ẢNH BÊN PHẢI: tải ảnh lên GitHub trong thư mục images,
+           đặt tên anh-ben-phai.jpg (hoặc sửa đường dẫn src bên dưới). -->
+      <img class="hero-side" src="images/anh-ben-phai.jpg"
+           alt="Hình minh họa bên phải tiêu đề tủ sách"
+           onerror="this.style.visibility='hidden'">
     </div>
-    <h1>TỦ SÁCH ĐIỆN TỬ</h1>
-    <div class="subtitle">CHỦ TỊCH HỒ CHÍ MINH</div>
   </header>
 
   <section class="intro">
@@ -456,33 +481,14 @@
     </p>
   </section>
 
-  <nav class="navigation">
-    <a href="#sach-cua-bac">Sách của Hồ Chí Minh</a>
-    <a href="#sach-ve-bac">Sách về Hồ Chí Minh</a>
-  </nav>
-
   <main>
-    <section class="section" id="sach-cua-bac">
+    <section class="section" id="tat-ca-sach">
       <div class="section-heading">
-        <h2>SÁCH CỦA HỒ CHÍ MINH</h2>
+        <h2>TOÀN BỘ SÁCH VỀ CHỦ TỊCH HỒ CHÍ MINH</h2>
+        <span class="book-count" id="bookCount"></span>
       </div>
       <div class="shelf">
-        <div class="books" id="books-author"></div>
-        <button class="more" id="more-author" type="button" hidden>
-          Xem tất cả
-        </button>
-      </div>
-    </section>
-
-    <section class="section" id="sach-ve-bac">
-      <div class="section-heading">
-        <h2>SÁCH VỀ HỒ CHÍ MINH</h2>
-      </div>
-      <div class="shelf">
-        <div class="books" id="books-about"></div>
-        <button class="more" id="more-about" type="button" hidden>
-          Xem tất cả
-        </button>
+        <div class="books" id="all-books"></div>
       </div>
     </section>
   </main>
@@ -503,7 +509,6 @@
       <div class="reader-header">
         <div class="reader-title" id="readerTitle">Đang mở sách...</div>
         <div class="reader-actions">
-          <button type="button" id="openOriginalBook">Mở trang gốc ↗</button>
           <button type="button" id="fullscreenBook" title="Toàn màn hình">⛶ Toàn màn hình</button>
           <button type="button" id="closeReader" title="Đóng sách">✕ Đóng</button>
         </div>
@@ -678,15 +683,6 @@
         pdf: "pdf/Giữ yên giấc ngủ cua Người.pdf",
         color: "pink",
         coverTitle: "GIỮ YÊN GIẤC NGỦ CỦA NGƯỜI"
-      },
-      {
-        title: "BÁC HỒ – TẤM GƯƠNG TRỌN ĐỜI VÌ NƯỚC, VÌ DÂN",
-        category: "about",
-        cover: "",
-        pdf: "",
-        flipbookUrl: "https://tvs.skh.vn/data/hochiminh/bachotamguong_9786045743607/?ant=78c40466",
-        color: "pink",
-        coverTitle: "BÁC HỒ – TẤM GƯƠNG TRỌN ĐỜI VÌ NƯỚC, VÌ DÂN"
       }
     ];
 
@@ -716,15 +712,14 @@
       title.textContent = book.title;
 
       let link;
-      if (book.pdf || book.flipbookUrl) {
+      if (book.pdf) {
         link = document.createElement("button");
         link.type = "button";
         link.className = "read";
         link.textContent = "Đọc sách";
         link.setAttribute("aria-label", "Đọc sách " + book.title);
         link.addEventListener("click", function () {
-          if (book.flipbookUrl) openExternalFlipbook(book);
-          else openBook(book);
+          openBook(book);
         });
       } else {
         link = document.createElement("span");
@@ -800,45 +795,6 @@
       const pageWidth = Math.floor(Math.min(560, availableWidth / 2, availableHeight / 1.414));
       const pageHeight = Math.floor(pageWidth * 1.414);
       return { width: Math.max(150, pageWidth), height: Math.max(212, pageHeight) };
-    }
-
-
-    const openOriginalBookButton = document.getElementById("openOriginalBook");
-    const readerControls = document.querySelector(".reader-controls");
-    let externalBookUrl = "";
-
-    function openExternalFlipbook(book) {
-      closeBook(false);
-      readerStage.classList.remove("external-reader");
-      readerControls.classList.remove("external-hidden");
-      openOriginalBookButton.classList.remove("show");
-      currentBookTitle = book.title;
-      externalBookUrl = book.flipbookUrl;
-
-      document.getElementById("readerTitle").textContent = book.title;
-      readerModal.classList.add("open");
-      readerModal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("reader-open");
-
-      readerStage.classList.add("external-reader");
-      flipBookElement.style.display = "none";
-      readerMessage.classList.remove("show");
-      readerMessage.textContent = "";
-
-      const frame = document.createElement("iframe");
-      frame.className = "external-flipbook-frame";
-      frame.title = "Sách lật: " + book.title;
-      frame.src = book.flipbookUrl;
-      frame.allow = "fullscreen; clipboard-read; clipboard-write";
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.loading = "eager";
-      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads");
-      readerStage.appendChild(frame);
-
-      readerControls.classList.add("external-hidden");
-      openOriginalBookButton.classList.add("show");
-      pageStatus.textContent = "Sách trực tuyến";
     }
 
     async function openBook(book) {
@@ -1004,12 +960,6 @@
       pageElements = [];
       renderedPages = new Set();
       flipBookElement.innerHTML = "";
-      const oldExternalFrame = readerStage.querySelector(".external-flipbook-frame");
-      if (oldExternalFrame) oldExternalFrame.remove();
-      readerStage.classList.remove("external-reader");
-      readerControls.classList.remove("external-hidden");
-      openOriginalBookButton.classList.remove("show");
-      externalBookUrl = "";
 
       if (closeWindow) {
         readerModal.classList.remove("open");
@@ -1017,10 +967,6 @@
         document.body.classList.remove("reader-open");
       }
     }
-
-    openOriginalBookButton.addEventListener("click", function () {
-      if (externalBookUrl) window.open(externalBookUrl, "_blank", "noopener");
-    });
 
     document.getElementById("closeReader").addEventListener("click", function () {
       closeBook(true);
@@ -1063,38 +1009,17 @@
       }
     });
 
-    function setupSection(category, containerId, buttonId) {
-      const container = document.getElementById(containerId);
-      const button = document.getElementById(buttonId);
-      const sectionBooks = books.filter(book => book.category === category);
-      const initialCount = 4;
-      let expanded = false;
-
-      function render() {
-        container.replaceChildren();
-
-        const visibleBooks = expanded
-          ? sectionBooks
-          : sectionBooks.slice(0, initialCount);
-
-        visibleBooks.forEach(book => {
-          container.appendChild(createBook(book));
-        });
-
-        button.hidden = sectionBooks.length <= initialCount;
-        button.textContent = expanded ? "Thu gọn" : "Xem tất cả";
-      }
-
-      button.addEventListener("click", function () {
-        expanded = !expanded;
-        render();
-      });
-
-      render();
+    // Hiển thị chung tất cả đầu sách theo đúng thứ tự trong danh sách books.
+    // Trường category vẫn được giữ trong dữ liệu để cô dễ quản lý, nhưng
+    // không còn chia giao diện thành hai khu vực riêng biệt.
+    function renderAllBooks() {
+      const container = document.getElementById("all-books");
+      container.replaceChildren();
+      books.forEach(book => container.appendChild(createBook(book)));
+      document.getElementById("bookCount").textContent = books.length + " đầu sách";
     }
 
-    setupSection("author", "books-author", "more-author");
-    setupSection("about", "books-about", "more-about");
+    renderAllBooks();
   </script>
 </body>
 </html>
