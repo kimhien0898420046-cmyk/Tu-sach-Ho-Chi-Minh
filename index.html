@@ -45,10 +45,14 @@
 
     .hero-side {
       width: 100%;
-      height: clamp(125px, 17vw, 205px);
+      max-width: 230px;
+      height: clamp(150px, 19vw, 230px);
       object-fit: contain;
       filter: drop-shadow(0 7px 8px #26050988);
-      border-radius: 4px;
+      border: 3px solid #f5d66e;
+      border-radius: 6px;
+      padding: 3px;
+      box-sizing: border-box;
     }
 
     .hero-copy { min-width: 0; }
